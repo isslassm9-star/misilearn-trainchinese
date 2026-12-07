@@ -1,0 +1,28 @@
+name: Publish MisiLearn
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Unpack course
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.0 --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --output course.zip
+          unzip -q course.zip -d site
+          test -s site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
